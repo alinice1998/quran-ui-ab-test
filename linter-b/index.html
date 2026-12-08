@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُدقّق النص القرآني — فحص وتوثيق الآيات تلقائيًا</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%230F5C45' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3.5L22.5 8.2V19.8L14 24.5L5.5 19.8V8.2L14 3.5Z' fill='%23ECF6F2'/%3E%3Cpath d='M10.2 14.3L12.9 17L18.2 11.4'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 3.5L22.5 8.2V19.8L14 24.5L5.5 19.8V8.2L14 3.5Z" />
+              <path d="M10.2 14.3L12.9 17L18.2 11.4" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <h1 class="brand-title">مُدقّق النص القرآني</h1>
+            <p class="brand-sub">مطابقة حتمية للآيات القرآنية داخل مقالاتك أمام 6,236 آية مع الإصلاح الفوري والتوثيق.</p>
+          </div>
+        </div>
+
+        <div class="index-status" id="indexStatus" role="status" aria-live="polite" data-state="loading">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="indexStatusText">جارٍ تهيئة المصحف...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Two-Pane Workbench -->
+    <main class="workbench" id="workbench">
+      <!-- Right Pane (RTL Start): Text Editor -->
+      <section class="pane editor-pane" aria-labelledby="editorHeading">
+        <div class="pane-head">
+          <div class="pane-title-group">
+            <h2 class="pane-title" id="editorHeading">محرّر النص</h2>
+            <span class="meta-counter" id="editorMeta">0 كلمة · 0 حرف</span>
+          </div>
+
+          <button
+            type="button"
+            class="toggle-chip"
+            id="autoScanToggle"
+            aria-pressed="false"
+            title="تفعيل الفحص التلقائي أثناء الكتابة"
+          >
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+            <span>فحص تلقائي</span>
+          </button>
+        </div>
+
+        <!-- Ready-to-click sample presets (3 items, adheres to <=4 pill rule) -->
+        <div class="samples-bar" role="group" aria-label="نصوص تجريبية سريعة">
+          <span class="samples-label">تجربة سريعة:</span>
+          <div class="samples-list">
+            <button type="button" class="sample-pill" data-sample="errors" aria-pressed="false">
+              مقالة بأخطاء (4 آيات)
+            </button>
+            <button type="button" class="sample-pill" data-sample="clean" aria-pressed="false">
+              نص سليم ومضبوط
+            </button>
+            <button type="button" class="sample-pill" data-sample="plain" aria-pressed="false">
+              نص بلا آيات
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-field-wrap">
+          <label for="sourceEditor" class="sr-only">أدخل النص العربي أو المقالة للفحص</label>
+          <textarea
+            id="sourceEditor"
+            class="source-editor"
+            rows="12"
+            spellcheck="false"
+            placeholder="الصق هنا مقالتك أو منشورك العربي (سواء كانت الآيات داخل أقواس «...» أو ﴿...﴾ أو مدمجة مباشرةً داخل الفقرات)..."
+          ></textarea>
+        </div>
+
+        <!-- Uniform Action Cluster -->
+        <div class="editor-actions">
+          <button type="button" class="btn btn-primary" id="scanBtn" disabled>
+            <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.75" />
+              <path d="M13.5 13.5L17 17" />
+              <path d="M6.8 9.1L8.4 10.7L11.4 7.5" />
+            </svg>
+            <span>فحص النص</span>
+          </button>
+
+          <button type="button" class="btn btn-secondary" id="copyBtn" disabled>
+            <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="7" y="7" width="9.5" height="9.5" rx="2" />
+              <path d="M4.5 13H4a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 4 2.5h7.5A1.5 1.5 0 0 1 13 4v.5" />
+            </svg>
+            <span id="copyBtnLabel">نسخ النص المصحّح</span>
+          </button>
+
+          <button type="button" class="btn btn-ghost" id="clearBtn">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 6h11" />
+              <path d="M8 6V4.5h4V6" />
+              <path d="M6 6l.7 9.5a1.5 1.5 0 0 0 1.5 1.4h3.6a1.5 1.5 0 0 0 1.5-1.4L14 6" />
+            </svg>
+            <span>مسح</span>
+          </button>
+        </div>
+
+        <div class="inline-notice" id="editorNotice" role="alert" hidden></div>
+      </section>
+
+      <!-- Left Pane: Report & Diff Panel -->
+      <section class="pane report-pane" aria-labelledby="reportHeading">
+        <div class="pane-head">
+          <div class="pane-title-group">
+            <h2 class="pane-title" id="reportHeading">تقرير التدقيق والفروقات</h2>
+            <span class="meta-counter" id="reportTiming" hidden></span>
+          </div>
+        </div>
+
+        <!-- Loading Skeleton (CLS-stable while quran.json loads) -->
+        <div class="state-view state-loading" id="stateLoading" aria-live="polite">
+          <div class="skeleton-stats" aria-hidden="true">
+            <div class="skel-box"></div>
+            <div class="skel-box"></div>
+            <div class="skel-box"></div>
+            <div class="skel-box"></div>
+          </div>
+          <div class="skeleton-card" aria-hidden="true">
+            <div class="skel-line skel-short"></div>
+            <div class="skel-line skel-long"></div>
+            <div class="skel-line skel-med"></div>
+          </div>
+          <p class="state-caption">جارٍ بناء فهرس الآيات القرآنية محليًا (114 سورة · 6,236 آية)...</p>
+        </div>
+
+        <!-- Load Error State -->
+        <div class="state-view state-error" id="stateError" role="alert" hidden>
+          <div class="state-icon state-icon-error" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v5" />
+              <circle cx="12" cy="16.2" r="0.6" fill="currentColor" />
+            </svg>
+          </div>
+          <h3 class="state-title">تعذّر تحميل قاعدة بيانات المصحف</h3>
+          <p class="state-desc" id="stateErrorDesc">تحقّق من توفر الملف المحلي <code>data/quran.json</code> عبر خادم HTTP محلي ثم أعد المحاولة.</p>
+          <button type="button" class="btn btn-secondary" id="retryLoadBtn">إعادة المحاولة</button>
+        </div>
+
+        <!-- Initial Empty State -->
+        <div class="state-view state-initial" id="stateInitial" hidden>
+          <div class="state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h11.5v15.5H7A2.5 2.5 0 0 0 4.5 22V6.5Z" />
+              <path d="M7 19.5h11.5" />
+              <path d="M9.5 9h6" />
+              <path d="M9.5 12.5h4.5" />
+            </svg>
+          </div>
+          <h3 class="state-title">جاهز لفحص نصّك القرآني</h3>
+          <p class="state-desc">الصق مقالةً أو منشورًا في المحرّر ثم اضغط «فحص النص» لاكتشاف الآيات المقتبسة وغير المقتبسة، وإظهار الفروقات كلمةً بكلمة.</p>
+          <button type="button" class="btn btn-secondary" id="quickTryBtn">جرّب المقالة التجريبية الآن</button>
+        </div>
+
+        <!-- Empty Result State (Text Scanned, 0 Verses Found) -->
+        <div class="state-view state-empty-result" id="stateEmptyResult" hidden>
+          <div class="state-icon state-icon-neutral" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M16.2 16.2L20 20" />
+              <path d="M8.5 11h5" />
+            </svg>
+          </div>
+          <h3 class="state-title">لم تُكتشف آيات قرآنية في هذا النص</h3>
+          <p class="state-desc">تم فحص النص بالكامل ولم يُعثر على عبارات مطابقة لآيات من المصحف الشريف. يمكنك لصق نص يحتوي على آيات أو تجربة نموذج آخر.</p>
+        </div>
+
+        <!-- Filled Result View -->
+        <div class="results-shell" id="resultsShell" hidden>
+          <!-- 4-Way Interactive Summary Filter Bar -->
+          <div class="stats-filter-bar" role="tablist" aria-label="تصفية نتائج التدقيق">
+            <button type="button" class="stat-tab is-selected" role="tab" aria-selected="true" data-filter="all">
+              <span class="stat-label">الكل</span>
+              <strong class="stat-num" id="countAll">0</strong>
+            </button>
+            <button type="button" class="stat-tab stat-tab-error" role="tab" aria-selected="false" data-filter="error">
+              <span class="stat-label">بها أخطاء</span>
+              <strong class="stat-num" id="countError">0</strong>
+            </button>
+            <button type="button" class="stat-tab stat-tab-tashkeel" role="tab" aria-selected="false" data-filter="tashkeel">
+              <span class="stat-label">تحتاج ضبطًا</span>
+              <strong class="stat-num" id="countTashkeel">0</strong>
+            </button>
+            <button type="button" class="stat-tab stat-tab-valid" role="tab" aria-selected="false" data-filter="valid">
+              <span class="stat-label">سليمة</span>
+              <strong class="stat-num" id="countValid">0</strong>
+            </button>
+          </div>
+
+          <!-- Global Fix & Output Format Controls -->
+          <div class="fix-toolbar">
+            <div class="fix-controls">
+              <div class="segmented" role="group" aria-label="صيغة الإخراج عند الإصلاح">
+                <button
+                  type="button"
+                  class="seg-btn is-selected"
+                  data-format="uthmani"
+                  aria-pressed="true"
+                >
+                  الرسم العثماني بالتشكيل
+                </button>
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-format="plain"
+                  aria-pressed="false"
+                >
+                  الرسم الإملائي الواضح
+                </button>
+              </div>
+
+              <button
+                type="button"
+                class="attr-toggle is-selected"
+                id="attributionToggle"
+                aria-pressed="true"
+              >
+                <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.8 9.2L7.2 12.6L14.4 5.4" />
+                </svg>
+                <span>تضمين العزو ﴿...﴾ [السورة: الآية]</span>
+              </button>
+            </div>
+
+            <button type="button" class="btn btn-fix-all" id="fixAllBtn">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.5 10.5L8.2 14.2L15.8 6.4" />
+              </svg>
+              <span id="fixAllLabel">إصلاح وتوثيق الكل</span>
+            </button>
+          </div>
+
+          <!-- Filtered Empty Message -->
+          <div class="filter-empty" id="filterEmpty" hidden>
+            لا توجد آيات ضمن هذا التصنيف حاليًا.
+          </div>
+
+          <!-- Findings List -->
+          <div class="findings-list" id="findingsList" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Quiet Honest Footer -->
+    <footer class="footer">
+      <p>يعمل الفحص حتميًا ومحليًا داخل المتصفح عبر قاعدة بيانات المصحف الشريف (114 سورة · 6,236 آية) دون إرسال أي نص لخوادم خارجية.</p>
+    </footer>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

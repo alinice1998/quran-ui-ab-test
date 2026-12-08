@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُدقّق النص القرآني — فحص وتصحيح الآيات القرآنية تلقائيًا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- الشريط العلوي -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            <path d="m9 9.5 2 2 4-4" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>مُدقّق النص القرآني</h1>
+          <p class="brand-subtitle">فحص حتمي فوري للآيات القرآنية وتصحيحها وتوثيقها داخل المتصفح</p>
+        </div>
+      </div>
+
+      <div class="index-status" id="indexStatus" role="status" aria-live="polite">
+        <span class="status-dot loading" id="indexStatusDot"></span>
+        <span id="indexStatusText">جارٍ تحميل فهرس المصحف (6,236 آية)...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="container workspace">
+    <!-- لوحة المحرر (يمين في العربية) -->
+    <section class="panel editor-panel" aria-labelledby="editorHeading">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h2 id="editorHeading">محرّر النص</h2>
+          <span class="meta-counter" id="textCounter">0 كلمة • 0 حرف</span>
+        </div>
+        <label class="toggle-inline" title="إعادة الفحص تلقائيًا بعد التوقف عن الكتابة">
+          <input type="checkbox" id="liveCheckToggle" checked />
+          <span class="toggle-track" aria-hidden="true"></span>
+          <span class="toggle-label">فحص تلقائي</span>
+        </label>
+      </div>
+
+      <!-- النصوص التجريبية -->
+      <div class="samples-bar" role="group" aria-label="نصوص تجريبية جاهزة">
+        <span class="samples-label">جرّب نصًا جاهزًا:</span>
+        <button type="button" class="sample-chip" data-sample="errors">
+          <span class="chip-dot dot-error"></span>
+          مقالة بها 4 أخطاء متنوعة
+        </button>
+        <button type="button" class="sample-chip" data-sample="clean">
+          <span class="chip-dot dot-valid"></span>
+          نص سليم 100% ومضبوط
+        </button>
+        <button type="button" class="sample-chip" data-sample="plain">
+          <span class="chip-dot dot-neutral"></span>
+          نص عادي بلا آيات
+        </button>
+      </div>
+
+      <!-- مربع التحرير -->
+      <div class="editor-wrapper">
+        <textarea
+          id="editorTextarea"
+          class="editor-textarea"
+          dir="rtl"
+          spellcheck="false"
+          placeholder="الصق هنا مقالتك أو منشورك أو نص Markdown الذي يحتوي على آيات قرآنية (سواءً كانت بين علامات تنصيص «» أو () أو ﴿﴾ أو مدمجة مباشرةً داخل النص)..."
+          aria-label="محرّر النص المراد فحصه"
+        ></textarea>
+      </div>
+
+      <!-- أزرار التحكم بالمحرر -->
+      <div class="editor-actions">
+        <div class="actions-primary">
+          <button type="button" class="btn btn-primary" id="lintBtn" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <span>فحص النص</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="copyBtn" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </svg>
+            <span id="copyBtnText">نسخ النص المصحّح</span>
+          </button>
+        </div>
+
+        <button type="button" class="btn btn-ghost" id="clearBtn" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18" />
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+          </svg>
+          <span>مسح</span>
+        </button>
+      </div>
+
+      <!-- إعدادات الإصلاح والتوثيق -->
+      <div class="fix-settings-card">
+        <div class="fix-settings-header">
+          <h3>خيارات الإصلاح والتوثيق</h3>
+          <button type="button" class="btn btn-accent btn-sm" id="fixAllBtn" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+            </svg>
+            <span>إصلاح وتوثيق الكل</span>
+          </button>
+        </div>
+
+        <div class="fix-options-grid">
+          <div class="option-block">
+            <span class="option-title">صيغة النص عند الاستبدال:</span>
+            <div class="segmented-control" role="radiogroup" aria-label="صيغة النص القرآني">
+              <label class="segment">
+                <input type="radio" name="outputFormat" value="uthmani" checked />
+                <span>الرسم العثماني بالتشكيل</span>
+              </label>
+              <label class="segment">
+                <input type="radio" name="outputFormat" value="plain" />
+                <span>الرسم الإملائي الواضح</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="option-block option-attribution">
+            <label class="checkbox-card">
+              <input type="checkbox" id="includeAttribution" checked />
+              <span class="checkbox-box" aria-hidden="true"></span>
+              <span class="checkbox-text">
+                <strong>تضمين الأقواس المزهرة والعزو تلقائيًا</strong>
+                <small>مثال: ﴿...﴾ [سورة البقرة: 255]</small>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- لوحة التقرير والفروقات (يسار في العربية) -->
+    <section class="panel report-panel" aria-labelledby="reportHeading">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h2 id="reportHeading">تقرير التدقيق والفروقات</h2>
+          <span class="meta-counter" id="lintTiming"></span>
+        </div>
+        <div class="diff-legend" aria-label="دليل ألوان الفروقات">
+          <span class="legend-item"><i class="swatch swatch-del"></i>خطأ / زيادة</span>
+          <span class="legend-item"><i class="swatch swatch-ins"></i>كلمة ساقطة / صواب</span>
+        </div>
+      </div>
+
+      <!-- شريط الإحصائيات والفلترة -->
+      <div class="stats-bar" id="statsBar" role="tablist" aria-label="تصفية النتائج حسب الحالة">
+        <button type="button" class="stat-card active" data-filter="all" role="tab" aria-selected="true">
+          <span class="stat-value" id="statTotal">0</span>
+          <span class="stat-label">آيات مكتشفة</span>
+        </button>
+        <button type="button" class="stat-card stat-valid" data-filter="valid" role="tab" aria-selected="false">
+          <span class="stat-value" id="statValid">0</span>
+          <span class="stat-label">سليمة تمامًا</span>
+        </button>
+        <button type="button" class="stat-card stat-error" data-filter="error" role="tab" aria-selected="false">
+          <span class="stat-value" id="statError">0</span>
+          <span class="stat-label">أخطاء أو سقط</span>
+        </button>
+        <button type="button" class="stat-card stat-tashkeel" data-filter="tashkeel" role="tab" aria-selected="false">
+          <span class="stat-value" id="statTashkeel">0</span>
+          <span class="stat-label">تحتاج ضبطًا</span>
+        </button>
+      </div>
+
+      <!-- حاوية الحالات والنتائج -->
+      <div class="report-body" id="reportBody">
+        <!-- حالة التحميل الأولي -->
+        <div class="state-box" id="loadingState">
+          <div class="spinner" aria-hidden="true"></div>
+          <h3>جارٍ تجهيز محرّك الفحص القرآني</h3>
+          <p>يتم الآن تحميل وفهرسة 114 سورة (6,236 آية) في ذاكرة المتصفح ليعمل التدقيق بسرعة فائقة ودون أي اتصال خارجي.</p>
+        </div>
+
+        <!-- حالة الخطأ في التحميل -->
+        <div class="state-box state-error-box hidden" id="loadErrorState">
+          <div class="state-icon error-icon" aria-hidden="true">!</div>
+          <h3>تعذّر تحميل بيانات المصحف</h3>
+          <p id="loadErrorMessage">تأكد من تشغيل التطبيق عبر خادم HTTP محلي وتوفّر الملف <code>./data/quran.json</code>.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="retryLoadBtn">إعادة المحاولة</button>
+        </div>
+
+        <!-- حالة المحرر الفارغ -->
+        <div class="state-box hidden" id="emptyEditorState">
+          <div class="state-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" x2="8" y1="13" y2="13" />
+              <line x1="16" x2="8" y1="17" y2="17" />
+            </svg>
+          </div>
+          <h3>ابدأ بلصق نصّك أو اختيار نموذج تجريبي</h3>
+          <p>سيتعرّف المحرّك تلقائيًا على الآيات القرآنية داخل النص — سواءً كانت بين علامات تنصيص أو مدمجة دون أقواس — ويُبرز أي سقط أو خطأ إملائي أو نقص في التشكيل.</p>
+        </div>
+
+        <!-- حالة عدم وجود آيات -->
+        <div class="state-box hidden" id="noVersesState">
+          <div class="state-icon neutral-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+              <path d="M8 11h6" />
+            </svg>
+          </div>
+          <h3>لم يتم العثور على آيات قرآنية في هذا النص</h3>
+          <p>تم فحص النص كاملًا مقابل آيات المصحف الشريف ولم تُرصد أي اقتباسات قرآنية أو عبارات مطابقة لآيات.</p>
+        </div>
+
+        <!-- شريط النجاح الكامل عند سلامة كل الآيات -->
+        <div class="all-valid-banner hidden" id="allValidBanner">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+          <span>ممتاز! جميع الآيات القرآنية المكتشفة في هذا النص سليمة تمامًا ومطابقة للرسم الموثّق.</span>
+        </div>
+
+        <!-- قائمة النتائج -->
+        <div class="findings-list hidden" id="findingsList" aria-live="polite"></div>
+
+        <!-- حالة عدم وجود نتائج للفلتر المختار -->
+        <div class="state-box state-compact hidden" id="emptyFilterState">
+          <p>لا توجد آيات مطابقة للتصفية الحالية. اختر «آيات مكتشفة» لعرض جميع النتائج.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <span>يعمل محليًا بنسبة 100% داخل المتصفح — فحص حتمي موثوق عبر 114 سورة و6,236 آية دون أي ذكاء اصطناعي أو واجهات خارجية.</span>
+    </div>
+  </footer>
+
+  <!-- إشعار Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

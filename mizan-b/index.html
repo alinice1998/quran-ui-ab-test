@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مِيزان الركعات — مخطّط تلاوة الصلاة وتوزيع الركعات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="36" height="36" rx="10" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.5" />
+              <path d="M20 9V29M13 29H27" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M11 15H29" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M11 15L8.5 21.5C8.5 23.2 9.8 24.5 11.5 24.5C13.2 24.5 14.5 23.2 14.5 21.5L12 15" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="M28 15L25.5 21.5C25.5 23.2 26.8 24.5 28.5 24.5C30.2 24.5 31.5 23.2 31.5 21.5L29 15" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              <circle cx="20" cy="11" r="1.8" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>مِيزان الركعات</h1>
+            <p>مخطّط تلاوة الصلاة وتوزيع الركعات المتوازن</p>
+          </div>
+        </div>
+
+        <div class="header-actions no-print">
+          <button type="button" id="btn-copy-header" class="btn btn-secondary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>نسخ الملخص</span>
+          </button>
+          <button type="button" id="btn-print-header" class="btn btn-primary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span>طباعة الخطة</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Loading / Error Banner -->
+    <div id="app-status" class="container status-banner" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <span>جارٍ تحميل المصحف الشريف (114 سورة)...</span>
+    </div>
+
+    <!-- Main Workspace -->
+    <main id="app-main" class="container workspace is-hidden">
+      <!-- Right Column: Planner Controls -->
+      <aside class="controls-column no-print" aria-label="إعدادات خطة التلاوة">
+        <!-- Quick Presets -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">خطط جاهزة سريعة</h2>
+            <span class="panel-hint">اختر وردًا جاهزًا بلمسة واحدة</span>
+          </div>
+          <div id="presets-grid" class="presets-grid" role="group" aria-label="خطط صلاة جاهزة">
+            <!-- Rendered by app.js -->
+          </div>
+        </section>
+
+        <!-- Surah & Range Selector -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">المقطع القرآني</h2>
+            <button type="button" id="btn-full-surah" class="text-link">كامل السورة</button>
+          </div>
+
+          <div class="field-group">
+            <label for="surah-search" class="field-label">السورة الكريمة</label>
+            <div class="combobox" id="surah-combobox">
+              <div class="combobox-input-wrap">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  type="text"
+                  id="surah-search"
+                  class="combobox-input"
+                  autocomplete="off"
+                  placeholder="ابحث باسم السورة أو رقمها (مثل: الكهف أو 18)..."
+                  aria-expanded="false"
+                  aria-controls="surah-listbox"
+                  aria-autocomplete="list"
+                  role="combobox"
+                />
+                <button type="button" id="surah-toggle-btn" class="combobox-chevron" aria-label="فتح قائمة السور">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 8l5 5 5-5" />
+                  </svg>
+                </button>
+              </div>
+              <ul id="surah-listbox" class="combobox-list is-hidden" role="listbox" aria-label="قائمة سور القرآن الكريم"></ul>
+            </div>
+            <div id="selected-surah-meta" class="surah-meta-bar">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div class="range-grid">
+            <div class="field-group">
+              <label for="ayah-start" class="field-label">من آية</label>
+              <input type="number" id="ayah-start" class="input-number" min="1" max="286" value="1" inputmode="numeric" />
+            </div>
+            <div class="range-arrow" aria-hidden="true">←</div>
+            <div class="field-group">
+              <label for="ayah-end" class="field-label">إلى آية</label>
+              <input type="number" id="ayah-end" class="input-number" min="1" max="286" value="110" inputmode="numeric" />
+            </div>
+          </div>
+          <p id="range-validation" class="field-feedback" aria-live="polite"></p>
+        </section>
+
+        <!-- Balance & Pace Settings -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">ضبط الميزان</h2>
+            <button type="button" id="btn-reset-auto" class="text-link is-hidden">إعادة التوزيع التلقائي</button>
+          </div>
+
+          <!-- Number of Rakaat -->
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="rakaat-custom" class="field-label">عدد الركعات</label>
+              <span id="rakaat-cap-hint" class="field-sub">من 1 إلى 20 ركعة</span>
+            </div>
+            <div class="rakaat-controls">
+              <div class="pill-group" id="rakaat-quick-group" role="group" aria-label="اختيار سريع لعدد الركعات">
+                <button type="button" class="pill-btn" data-rakaat="2">2</button>
+                <button type="button" class="pill-btn" data-rakaat="4">4</button>
+                <button type="button" class="pill-btn" data-rakaat="8">8</button>
+                <button type="button" class="pill-btn" data-rakaat="11">11</button>
+              </div>
+              <div class="custom-rakaat-wrap">
+                <input
+                  type="number"
+                  id="rakaat-custom"
+                  class="input-number"
+                  min="1"
+                  max="20"
+                  value="4"
+                  inputmode="numeric"
+                  aria-label="عدد ركعات مخصص"
+                />
+                <span class="input-suffix">ركعة</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recitation Speed -->
+          <div class="field-group">
+            <span class="field-label">سرعة التلاوة</span>
+            <div class="pace-selector" id="pace-selector" role="radiogroup" aria-label="سرعة التلاوة">
+              <button type="button" class="pace-option" data-pace="hadr" role="radio" aria-checked="false">
+                <span class="pace-name">حدر</span>
+                <span class="pace-wpm">~150 كلمة/د</span>
+              </button>
+              <button type="button" class="pace-option is-active" data-pace="tadwir" role="radio" aria-checked="true">
+                <span class="pace-name">تدوير</span>
+                <span class="pace-wpm">~115 كلمة/د</span>
+              </button>
+              <button type="button" class="pace-option" data-pace="tahqiq" role="radio" aria-checked="false">
+                <span class="pace-name">تحقيق</span>
+                <span class="pace-wpm">~85 كلمة/د</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Waqf & Balance Preference -->
+          <div class="field-group waqf-toggle-box">
+            <label class="switch-row" for="toggle-waqf">
+              <span class="switch-text">
+                <strong>مراعاة الوقوف الطبيعية والتوازن</strong>
+                <small>يفضّل مواضع الوقف الطبيعي (ۚ ۖ ۗ ۘ) ورؤوس المقاطع مع الحفاظ على تقارب طول الركعات.</small>
+              </span>
+              <span class="switch-control">
+                <input type="checkbox" id="toggle-waqf" checked />
+                <span class="switch-track"></span>
+              </span>
+            </label>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Left Column: Plan Summary & Rakaat Breakdown -->
+      <section class="results-column" aria-label="ملخص خطة الصلاة وتفصيل الركعات">
+        <!-- Print-only Header -->
+        <div class="print-only print-header">
+          <h1>مِيزان الركعات — خطة تلاوة الصلاة</h1>
+          <p id="print-plan-subtitle"></p>
+        </div>
+
+        <!-- Active Plan Banner & Metrics -->
+        <section class="panel summary-panel">
+          <div class="summary-top">
+            <div>
+              <div class="plan-badges" id="plan-badges">
+                <!-- Populated dynamically -->
+              </div>
+              <h2 id="plan-heading" class="plan-heading">سورة الكهف</h2>
+              <p id="plan-subheading" class="plan-subheading">الآيات 1 – 110 • توزيع متوازن على 4 ركعات</p>
+            </div>
+
+            <div class="summary-cta no-print">
+              <button type="button" id="btn-start-reading" class="btn btn-primary">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+                <span>وضع القراءة الهادئ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">إجمالي الآيات</span>
+              <strong id="metric-ayahs" class="metric-value">—</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">إجمالي الكلمات</span>
+              <strong id="metric-words" class="metric-value">—</strong>
+            </div>
+            <div class="metric-card metric-card-accent">
+              <span class="metric-label">الزمن التقديري الكلي</span>
+              <strong id="metric-total-time" class="metric-value ltr-num">—</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">متوسط زمن الركعة</span>
+              <strong id="metric-avg-time" class="metric-value ltr-num">—</strong>
+            </div>
+            <div class="metric-card metric-card-balance">
+              <span class="metric-label">مؤشر التوازن</span>
+              <div class="balance-value-row">
+                <strong id="metric-balance" class="metric-value ltr-num">—</strong>
+                <span id="metric-balance-tag" class="balance-tag">متوازن جدًا</span>
+              </div>
+              <div class="balance-mini-track" aria-hidden="true">
+                <div id="metric-balance-fill" class="balance-mini-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-footer-bar no-print">
+            <span id="manual-edit-notice" class="manual-notice is-hidden">
+              تم تعديل الحدود يدويًا — الزمن ومؤشر التوازن محدثان مباشرةً.
+            </span>
+            <div class="summary-inline-actions">
+              <button type="button" id="btn-copy-summary" class="btn btn-ghost btn-sm">نسخ ملخص الخطة</button>
+              <button type="button" id="btn-print-summary" class="btn btn-ghost btn-sm">طباعة الخطة</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Rakaat Cards Section -->
+        <section class="rakaat-section">
+          <div class="section-header-row">
+            <div>
+              <h3 class="section-title">توزيع الركعات</h3>
+              <p class="section-subtitle no-print">اضغط على أي ركعة لفتحها في وضع القراءة الهادئ، أو عدّل الحدود يدويًا بين الركعات.</p>
+            </div>
+            <div class="legend-avg no-print">
+              <span class="legend-dot"></span>
+              <span>الخط الرأسي يمثّل متوسط طول الركعة</span>
+            </div>
+          </div>
+
+          <div id="rakaat-list" class="rakaat-list">
+            <!-- Rendered by app.js -->
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer no-print">
+      <div class="container footer-inner">
+        <span>مِيزان الركعات — يعمل محليًا بالكامل بالرسم العثماني دون اتصال خارجي.</span>
+        <span>حساب الزمن تقديري بحسب عدد الكلمات الفعلية وسرعة التلاوة المختارة.</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Quiet Imam / Qiyam Reading Mode Modal -->
+  <div id="reading-modal" class="reading-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="reading-modal-title">
+    <div class="reading-backdrop" data-close-modal="true"></div>
+    <div class="reading-sheet" id="reading-sheet" data-theme="light">
+      <header class="reading-header">
+        <div class="reading-title-group">
+          <span id="reading-rakaah-pill" class="reading-pill">الركعة 1 من 4</span>
+          <h2 id="reading-modal-title" class="reading-title">سورة الكهف</h2>
+          <p id="reading-meta" class="reading-meta">الآيات 1 – 28 • 396 كلمة • الزمن التقديري 3:27</p>
+        </div>
+
+        <div class="reading-toolbar">
+          <div class="font-controls" role="group" aria-label="التحكم بحجم الخط">
+            <button type="button" id="btn-font-dec" class="tool-btn" aria-label="تصغير الخط" title="تصغير الخط">أ-</button>
+            <span id="font-size-label" class="font-size-label" aria-live="polite">100%</span>
+            <button type="button" id="btn-font-inc" class="tool-btn" aria-label="تكبير الخط" title="تكبير الخط">أ+</button>
+          </div>
+
+          <button type="button" id="btn-reading-theme" class="tool-btn tool-btn-wide" aria-label="تبديل نمط القراءة النهاري والليلي">
+            <span id="reading-theme-icon" aria-hidden="true">☾</span>
+            <span id="reading-theme-label">ليلي للقيام</span>
+          </button>
+
+          <button type="button" id="btn-close-reading" class="tool-btn tool-btn-close" aria-label="إغلاق وضع القراءة" title="إغلاق (Esc)">
+            ✕
+          </button>
+        </div>
+      </header>
+
+      <div class="reading-body" id="reading-body">
+        <div id="reading-basmalah" class="reading-basmalah is-hidden">بِسۡمِ اللَّهِ الرَّحۡمَٰنِ الرَّحِيمِ</div>
+        <div id="reading-ayahs" class="reading-ayahs">
+          <!-- Populated dynamically with Uthmani ayahs -->
+        </div>
+
+        <div class="waqf-legend" aria-label="دليل علامات الوقف">
+          <span class="waqf-legend-title">علامات الوقف:</span>
+          <span><b class="waqf-mark">ۘ</b> وقف لازم</span>
+          <span><b class="waqf-mark">ۗ</b> الوقف أولى</span>
+          <span><b class="waqf-mark">ۚ</b> وقف جائز</span>
+          <span><b class="waqf-mark">ۖ</b> الوصل أولى</span>
+          <span><b class="waqf-mark">ۛ</b> تعانق الوقف</span>
+        </div>
+      </div>
+
+      <footer class="reading-footer">
+        <button type="button" id="btn-prev-rakaah" class="btn btn-secondary reading-nav-btn">
+          <span>→ الركعة السابقة</span>
+        </button>
+
+        <div id="reading-dots" class="reading-dots" aria-label="الانتقال السريع بين الركعات">
+          <!-- Rendered by app.js -->
+        </div>
+
+        <button type="button" id="btn-next-rakaah" class="btn btn-primary reading-nav-btn">
+          <span>الركعة التالية ←</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
